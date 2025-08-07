@@ -1,0 +1,949 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Ponto Militar Completo</title>
+    <style>
+        :root {
+            --military-dark: #0d1a0d;
+            --military-medium: #1e3a1e;
+            --military-light: #2d5a2d;
+            --military-accent: #3a7a3a;
+            --military-gold: #d4af37;
+            --military-tech-blue: #00f0ff;
+            --military-tech-dark: #0a0a1a;
+            --military-hud-green: #00ff88;
+            --military-alert: #ff3e3e;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: var(--military-tech-dark);
+            color: #e0e0e0;
+            line-height: 1.6;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(10, 20, 10, 0.8);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.2);
+            border: 1px solid var(--military-accent);
+            margin-bottom: 20px;
+        }
+
+        h1, h2, h3 {
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            border-bottom: 2px solid var(--military-gold);
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--military-tech-blue);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            background: rgba(10, 20, 10, 0.6);
+            border: 1px solid var(--military-medium);
+            color: white;
+            border-radius: 4px;
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--military-medium), var(--military-dark));
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: linear-gradient(135deg, var(--military-light), var(--military-medium));
+        }
+
+        .admin-btn {
+            background: linear-gradient(135deg, var(--military-tech-gray), var(--military-dark));
+            border: 1px solid var(--military-tech-blue);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid var(--military-accent);
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: var(--military-dark);
+            color: var(--military-tech-blue);
+        }
+
+        .tab {
+            display: none;
+        }
+
+        .tab.active {
+            display: block;
+        }
+
+        .tab-buttons {
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            background-color: var(--military-medium);
+            border: none;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background-color: var(--military-dark);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+        }
+
+        .modal-content {
+            background-color: var(--military-tech-dark);
+            margin: 10% auto;
+            padding: 20px;
+            border: 1px solid var(--military-tech-blue);
+            width: 400px;
+            max-width: 90%;
+            border-radius: 8px;
+        }
+
+        .feedback {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .success {
+            background-color: rgba(0, 255, 136, 0.1);
+            border-left: 4px solid var(--military-hud-green);
+            display: block;
+        }
+
+        .error {
+            background-color: rgba(255, 62, 62, 0.1);
+            border-left: 4px solid var(--military-alert);
+            display: block;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .action-buttons button {
+            padding: 5px 10px;
+            font-size: 12px;
+            margin-top: 0;
+            width: auto;
+        }
+
+        .edit-form {
+            background: rgba(0,0,0,0.1);
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 5px;
+            grid-column: 1 / -1;
+        }
+
+        #add-personnel-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        #add-personnel-form .form-group {
+            margin-bottom: 0;
+        }
+
+        #add-personnel-form button {
+            grid-column: span 2;
+        }
+    </style>
+</head>
+<body>
+    <!-- Área de Autenticação -->
+    <div id="auth-area" class="container">
+        <h1>Sistema de Ponto Militar</h1>
+        
+        <div class="auth-options">
+            <div class="auth-option active" data-role="military">
+                <h3>Acesso Militar</h3>
+                <form id="military-login">
+                    <div class="form-group">
+                        <label for="mil-id">Identificação:</label>
+                        <input type="text" id="mil-id" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="mil-password">Senha:</label>
+                        <input type="password" id="mil-password" required>
+                    </div>
+                    <button type="submit">ACESSAR</button>
+                </form>
+                <div id="mil-feedback" class="feedback"></div>
+            </div>
+            
+            <div class="auth-option" data-role="admin">
+                <h3>Acesso de Comando</h3>
+                <form id="admin-login">
+                    <div class="form-group">
+                        <label for="admin-user">Usuário:</label>
+                        <input type="text" id="admin-user" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="admin-password">Senha:</label>
+                        <input type="password" id="admin-password" required>
+                    </div>
+                    <button type="submit">ACESSAR COMANDO</button>
+                </form>
+                <div id="admin-feedback" class="feedback"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Área de Ponto Militar -->
+    <div id="military-area" class="container" style="display:none;">
+        <h1>Registro de Missão</h1>
+        <p>Identificação: <strong id="current-mil-id"></strong></p>
+        
+        <div class="form-group">
+            <button id="clock-in">INICIAR MISSÃO</button>
+            <button id="clock-out">FINALIZAR MISSÃO</button>
+        </div>
+        
+        <div id="mil-message" class="feedback"></div>
+        
+        <h2>Histórico Recente</h2>
+        <table id="mission-history">
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Início</th>
+                    <th>Término</th>
+                    <th>Duração</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        
+        <button id="mil-logout" class="admin-btn">SAIR</button>
+    </div>
+
+    <!-- Área Administrativa -->
+    <div id="admin-area" class="container" style="display:none;">
+        <h1>Painel de Comando</h1>
+        <p>Usuário: <strong id="admin-name"></strong></p>
+        
+        <div class="tab-buttons">
+            <button class="tab-btn active" data-tab="personnel">Efetivo</button>
+            <button class="tab-btn" data-tab="missions">Missões</button>
+            <button class="tab-btn" data-tab="database">Banco de Dados</button>
+        </div>
+        
+        <div id="personnel" class="tab active">
+            <h2>Gerenciamento de Efetivo</h2>
+            
+            <form id="add-personnel-form">
+                <div class="form-group">
+                    <label for="new-id">ID:</label>
+                    <input type="text" id="new-id" required>
+                </div>
+                <div class="form-group">
+                    <label for="new-name">Nome:</label>
+                    <input type="text" id="new-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="new-rank">Posto:</label>
+                    <input type="text" id="new-rank" required>
+                </div>
+                <div class="form-group">
+                    <label for="new-unit">Unidade:</label>
+                    <input type="text" id="new-unit" required>
+                </div>
+                <div class="form-group">
+                    <label for="new-password">Senha:</label>
+                    <input type="password" id="new-password" required>
+                </div>
+                <button type="button" id="add-personnel">ADICIONAR MILITAR</button>
+            </form>
+            
+            <table id="personnel-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome</th>
+                        <th>Posto</th>
+                        <th>Unidade</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        
+        <div id="missions" class="tab">
+            <h2>Controle de Missões</h2>
+            <div class="form-group">
+                <label for="filter-date">Filtrar por data:</label>
+                <input type="date" id="filter-date">
+                <button id="filter-missions">FILTRAR</button>
+                <button id="clear-filter">LIMPAR FILTRO</button>
+            </div>
+            <table id="missions-table">
+                <thead>
+                    <tr>
+                        <th>ID Militar</th>
+                        <th>Nome</th>
+                        <th>Data</th>
+                        <th>Início</th>
+                        <th>Término</th>
+                        <th>Duração</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        
+        <div id="database" class="tab">
+            <h2>Banco de Dados</h2>
+            <div class="form-group">
+                <button id="export-data">EXPORTAR DADOS</button>
+                <button id="import-data">IMPORTAR DADOS</button>
+                <input type="file" id="import-file" style="display: none;">
+                <button id="backup-data">BACKUP AUTOMÁTICO</button>
+            </div>
+            <div id="db-status">
+                <p>Militares cadastrados: <span id="personnel-count">0</span></p>
+                <p>Registros de missão: <span id="missions-count">0</span></p>
+                <p>Último backup: <span id="last-backup">Nenhum</span></p>
+            </div>
+        </div>
+        
+        <button id="admin-logout" class="admin-btn">SAIR DO COMANDO</button>
+    </div>
+
+    <script>
+        // Banco de Dados
+        let MilitaryDB = {
+            personnel: [
+                { id: "MIL-001", name: "Silva", rank: "Sargento", unit: "1º Batalhão", password: "12345" },
+                { id: "MIL-002", name: "Santos", rank: "Cabo", unit: "2º Pelotão", password: "12345" }
+            ],
+            admins: [
+                { id: "ADM-001", username: "jonathan_gui", password: "12345", level: "admin" }
+            ],
+            missions: [],
+            
+            // Métodos de acesso
+            getMilitary: function(id) {
+                return this.personnel.find(m => m.id === id);
+            },
+            
+            verifyMilitary: function(id, password) {
+                const military = this.getMilitary(id);
+                return military && military.password === password;
+            },
+            
+            verifyAdmin: function(username, password) {
+                const admin = this.admins.find(a => a.username === username);
+                return admin && admin.password === password;
+            },
+            
+            addMission: function(militaryId, startTime) {
+                const mission = {
+                    militaryId,
+                    date: new Date().toISOString().split('T')[0],
+                    start: startTime,
+                    end: null,
+                    duration: null
+                };
+                this.missions.push(mission);
+                return mission;
+            },
+            
+            endMission: function(militaryId, endTime) {
+                const mission = [...this.missions].reverse().find(m => 
+                    m.militaryId === militaryId && m.end === null
+                );
+                if (mission) {
+                    mission.end = endTime;
+                    
+                    // Calcular duração
+                    const start = mission.start.split(':').map(Number);
+                    const end = endTime.split(':').map(Number);
+                    const duration = (end[0] * 60 + end[1]) - (start[0] * 60 + start[1]);
+                    mission.duration = (duration / 60).toFixed(2);
+                }
+                return mission;
+            },
+            
+            getMissions: function(militaryId) {
+                return this.missions.filter(m => m.militaryId === militaryId)
+                                  .sort((a, b) => b.date.localeCompare(a.date))
+                                  .slice(0, 5);
+            },
+            
+            getAllMissions: function(filterDate = null) {
+                let missions = this.missions;
+                if (filterDate) {
+                    missions = missions.filter(m => m.date === filterDate);
+                }
+                return missions.sort((a, b) => b.date.localeCompare(a.date));
+            },
+            
+            addPersonnel: function(person) {
+                if (this.getMilitary(person.id)) {
+                    return false; // ID já existe
+                }
+                this.personnel.push(person);
+                return true;
+            },
+            
+            updatePersonnel: function(id, updates) {
+                const index = this.personnel.findIndex(p => p.id === id);
+                if (index === -1) return false;
+                
+                // Atualiza apenas os campos fornecidos
+                for (const key in updates) {
+                    if (updates[key] !== undefined) {
+                        this.personnel[index][key] = updates[key];
+                    }
+                }
+                return true;
+            },
+            
+            deletePersonnel: function(id) {
+                const index = this.personnel.findIndex(p => p.id === id);
+                if (index === -1) return false;
+                
+                this.personnel.splice(index, 1);
+                return true;
+            },
+            
+            getStats: function() {
+                return {
+                    personnelCount: this.personnel.length,
+                    missionsCount: this.missions.length,
+                    lastBackup: localStorage.getItem('lastBackup') || null
+                };
+            }
+        };
+
+        // Carregar do localStorage se existir
+        if (localStorage.getItem('militaryDB')) {
+            const savedData = JSON.parse(localStorage.getItem('militaryDB'));
+            MilitaryDB = {
+                ...MilitaryDB,
+                ...savedData,
+                personnel: savedData.personnel || MilitaryDB.personnel,
+                admins: savedData.admins || MilitaryDB.admins,
+                missions: savedData.missions || MilitaryDB.missions
+            };
+        }
+
+        // Controle de Sessão
+        const Session = {
+            currentUser: null,
+            currentRole: null,
+            
+            loginMilitary: function(id, password) {
+                if (MilitaryDB.verifyMilitary(id, password)) {
+                    this.currentUser = MilitaryDB.getMilitary(id);
+                    this.currentRole = 'military';
+                    return true;
+                }
+                return false;
+            },
+            
+            loginAdmin: function(username, password) {
+                if (MilitaryDB.verifyAdmin(username, password)) {
+                    this.currentUser = MilitaryDB.admins.find(a => a.username === username);
+                    this.currentRole = 'admin';
+                    return true;
+                }
+                return false;
+            },
+            
+            logout: function() {
+                this.currentUser = null;
+                this.currentRole = null;
+            }
+        };
+
+        // Controle de Interface
+        const UI = {
+            init: function() {
+                // Event listeners
+                document.getElementById('military-login').addEventListener('submit', this.handleMilitaryLogin.bind(this));
+                document.getElementById('admin-login').addEventListener('submit', this.handleAdminLogin.bind(this));
+                document.getElementById('clock-in').addEventListener('click', this.registerStartMission.bind(this));
+                document.getElementById('clock-out').addEventListener('click', this.registerEndMission.bind(this));
+                document.getElementById('mil-logout').addEventListener('click', this.logout.bind(this));
+                document.getElementById('admin-logout').addEventListener('click', this.logout.bind(this));
+                
+                // Admin area
+                document.getElementById('add-personnel').addEventListener('click', this.addNewPersonnel.bind(this));
+                document.getElementById('filter-missions').addEventListener('click', this.filterMissions.bind(this));
+                document.getElementById('clear-filter').addEventListener('click', this.clearMissionFilter.bind(this));
+                document.getElementById('export-data').addEventListener('click', this.exportData.bind(this));
+                document.getElementById('import-data').addEventListener('click', () => {
+                    document.getElementById('import-file').click();
+                });
+                document.getElementById('import-file').addEventListener('change', this.importData.bind(this));
+                document.getElementById('backup-data').addEventListener('click', this.backupData.bind(this));
+                
+                // Tab buttons
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const tabId = btn.getAttribute('data-tab');
+                        this.switchTab(tabId);
+                    });
+                });
+                
+                this.showAuth();
+            },
+            
+            showAuth: function() {
+                document.getElementById('auth-area').style.display = 'block';
+                document.getElementById('military-area').style.display = 'none';
+                document.getElementById('admin-area').style.display = 'none';
+            },
+            
+            showMilitaryArea: function() {
+                document.getElementById('auth-area').style.display = 'none';
+                document.getElementById('military-area').style.display = 'block';
+                document.getElementById('admin-area').style.display = 'none';
+                
+                // Atualizar informações
+                document.getElementById('current-mil-id').textContent = Session.currentUser.id;
+                this.loadMilitaryHistory();
+            },
+            
+            showAdminArea: function() {
+                document.getElementById('auth-area').style.display = 'none';
+                document.getElementById('military-area').style.display = 'none';
+                document.getElementById('admin-area').style.display = 'block';
+                
+                // Atualizar informações
+                document.getElementById('admin-name').textContent = Session.currentUser.username;
+                this.updatePersonnelTable();
+                this.updateMissionsTable();
+                this.updateDBStatus();
+            },
+            
+            handleMilitaryLogin: function(e) {
+                e.preventDefault();
+                const id = document.getElementById('mil-id').value;
+                const password = document.getElementById('mil-password').value;
+                
+                if (Session.loginMilitary(id, password)) {
+                    this.showMilitaryArea();
+                } else {
+                    this.showFeedback('mil-feedback', 'Credenciais inválidas', 'error');
+                }
+            },
+            
+            handleAdminLogin: function(e) {
+                e.preventDefault();
+                const username = document.getElementById('admin-user').value;
+                const password = document.getElementById('admin-password').value;
+                
+                if (Session.loginAdmin(username, password)) {
+                    this.showAdminArea();
+                } else {
+                    this.showFeedback('admin-feedback', 'Acesso negado', 'error');
+                }
+            },
+            
+            registerStartMission: function() {
+                const now = new Date();
+                const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                
+                MilitaryDB.addMission(Session.currentUser.id, timeString);
+                this.saveToLocalStorage();
+                this.showFeedback('mil-message', `Missão iniciada às ${timeString}`, 'success');
+                this.loadMilitaryHistory();
+            },
+            
+            registerEndMission: function() {
+                const now = new Date();
+                const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                
+                const mission = MilitaryDB.endMission(Session.currentUser.id, timeString);
+                if (mission) {
+                    this.saveToLocalStorage();
+                    this.showFeedback('mil-message', `Missão finalizada às ${timeString} (Duração: ${mission.duration}h)`, 'success');
+                } else {
+                    this.showFeedback('mil-message', 'Nenhuma missão ativa para finalizar', 'error');
+                }
+                this.loadMilitaryHistory();
+            },
+            
+            loadMilitaryHistory: function() {
+                const missions = MilitaryDB.getMissions(Session.currentUser.id);
+                const tbody = document.querySelector('#mission-history tbody');
+                tbody.innerHTML = '';
+                
+                missions.forEach(mission => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${mission.date}</td>
+                        <td>${mission.start}</td>
+                        <td>${mission.end || '-'}</td>
+                        <td>${mission.duration || '-'}h</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            },
+            
+            addNewPersonnel: function() {
+                const id = document.getElementById('new-id').value;
+                const name = document.getElementById('new-name').value;
+                const rank = document.getElementById('new-rank').value;
+                const unit = document.getElementById('new-unit').value;
+                const password = document.getElementById('new-password').value;
+                
+                if (!id || !name || !rank || !unit || !password) {
+                    this.showFeedback('mil-message', 'Preencha todos os campos', 'error');
+                    return;
+                }
+                
+                const newPerson = { id, name, rank, unit, password };
+                
+                if (MilitaryDB.addPersonnel(newPerson)) {
+                    this.saveToLocalStorage();
+                    this.showFeedback('mil-message', 'Militar adicionado com sucesso!', 'success');
+                    this.updatePersonnelTable();
+                    // Limpar formulário
+                    document.getElementById('new-id').value = '';
+                    document.getElementById('new-name').value = '';
+                    document.getElementById('new-rank').value = '';
+                    document.getElementById('new-unit').value = '';
+                    document.getElementById('new-password').value = '';
+                } else {
+                    this.showFeedback('mil-message', 'ID já existe no sistema', 'error');
+                }
+            },
+            
+            updatePersonnelTable: function() {
+                const tbody = document.querySelector('#personnel-table tbody');
+                tbody.innerHTML = '';
+                
+                MilitaryDB.personnel.forEach(person => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${person.id}</td>
+                        <td>${person.name}</td>
+                        <td>${person.rank}</td>
+                        <td>${person.unit}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="edit-personnel" data-id="${person.id}">Editar</button>
+                                <button class="delete-personnel" data-id="${person.id}">Remover</button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+
+                // Adicionar eventos aos novos botões
+                this.addPersonnelEvents();
+            },
+            
+            addPersonnelEvents: function() {
+                // Evento para botão de editar
+                document.querySelectorAll('.edit-personnel').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = e.target.getAttribute('data-id');
+                        this.showEditForm(id);
+                    });
+                });
+
+                // Evento para botão de remover
+                document.querySelectorAll('.delete-personnel').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = e.target.getAttribute('data-id');
+                        this.deletePersonnel(id);
+                    });
+                });
+            },
+            
+            showEditForm: function(id) {
+                // Esconder todos os formulários de edição existentes
+                document.querySelectorAll('.edit-form').forEach(form => form.remove());
+                
+                const person = MilitaryDB.getMilitary(id);
+                if (!person) return;
+
+                const row = document.querySelector(`tr:has(button[data-id="${id}"])`);
+                const editForm = document.createElement('tr');
+                editForm.className = 'edit-form';
+                editForm.innerHTML = `
+                    <td colspan="5">
+                        <div style="padding: 15px; background: rgba(0,0,0,0.1); border-radius: 5px;">
+                            <h4>Editar Militar</h4>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                <div class="form-group">
+                                    <label>ID:</label>
+                                    <input type="text" id="edit-id" value="${person.id}" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label>Nome:</label>
+                                    <input type="text" id="edit-name" value="${person.name}">
+                                </div>
+                                <div class="form-group">
+                                    <label>Posto:</label>
+                                    <input type="text" id="edit-rank" value="${person.rank}">
+                                </div>
+                                <div class="form-group">
+                                    <label>Unidade:</label>
+                                    <input type="text" id="edit-unit" value="${person.unit}">
+                                </div>
+                                <div class="form-group">
+                                    <label>Senha:</label>
+                                    <input type="password" id="edit-password" placeholder="Nova senha (deixe em branco para manter)">
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                                <button id="save-edit" data-id="${id}" style="flex: 1;">Salvar Alterações</button>
+                                <button id="cancel-edit" style="flex: 1;">Cancelar</button>
+                            </div>
+                        </div>
+                    </td>
+                `;
+
+                row.parentNode.insertBefore(editForm, row.nextSibling);
+
+                // Eventos do formulário de edição
+                document.getElementById('save-edit').addEventListener('click', () => {
+                    this.saveEditPersonnel(id);
+                });
+
+                document.getElementById('cancel-edit').addEventListener('click', () => {
+                    editForm.remove();
+                });
+            },
+            
+            saveEditPersonnel: function(id) {
+                const updates = {
+                    name: document.getElementById('edit-name').value,
+                    rank: document.getElementById('edit-rank').value,
+                    unit: document.getElementById('edit-unit').value
+                };
+
+                const newPassword = document.getElementById('edit-password').value;
+                if (newPassword) {
+                    updates.password = newPassword;
+                }
+
+                if (MilitaryDB.updatePersonnel(id, updates)) {
+                    this.saveToLocalStorage();
+                    this.showFeedback('mil-message', 'Militar atualizado com sucesso!', 'success');
+                    this.updatePersonnelTable();
+                } else {
+                    this.showFeedback('mil-message', 'Erro ao atualizar militar', 'error');
+                }
+            },
+            
+            deletePersonnel: function(id) {
+                if (!confirm(`Tem certeza que deseja remover o militar ${id}?`)) {
+                    return;
+                }
+
+                if (MilitaryDB.deletePersonnel(id)) {
+                    this.saveToLocalStorage();
+                    this.showFeedback('mil-message', 'Militar removido com sucesso!', 'success');
+                    this.updatePersonnelTable();
+                } else {
+                    this.showFeedback('mil-message', 'Erro ao remover militar', 'error');
+                }
+            },
+            
+            filterMissions: function() {
+                const filterDate = document.getElementById('filter-date').value;
+                this.updateMissionsTable(filterDate);
+            },
+            
+            clearMissionFilter: function() {
+                document.getElementById('filter-date').value = '';
+                this.updateMissionsTable();
+            },
+            
+            updateMissionsTable: function(filterDate = null) {
+                const missions = MilitaryDB.getAllMissions(filterDate);
+                const tbody = document.querySelector('#missions-table tbody');
+                tbody.innerHTML = '';
+                
+                missions.forEach(mission => {
+                    const military = MilitaryDB.getMilitary(mission.militaryId);
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${mission.militaryId}</td>
+                        <td>${military ? military.name : 'Desconhecido'}</td>
+                        <td>${mission.date}</td>
+                        <td>${mission.start}</td>
+                        <td>${mission.end || '-'}</td>
+                        <td>${mission.duration || '-'}h</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            },
+            
+            exportData: function() {
+                const data = {
+                    personnel: MilitaryDB.personnel,
+                    admins: MilitaryDB.admins,
+                    missions: MilitaryDB.missions,
+                    exportedAt: new Date().toISOString()
+                };
+                
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `backup-militar-${new Date().toISOString().split('T')[0]}.json`;
+                a.click();
+                
+                URL.revokeObjectURL(url);
+                this.showFeedback('mil-message', 'Dados exportados com sucesso!', 'success');
+            },
+            
+            importData: function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const data = JSON.parse(event.target.result);
+                        
+                        if (confirm('Isso substituirá todos os dados atuais. Continuar?')) {
+                            MilitaryDB.personnel = data.personnel || MilitaryDB.personnel;
+                            MilitaryDB.admins = data.admins || MilitaryDB.admins;
+                            MilitaryDB.missions = data.missions || MilitaryDB.missions;
+                            
+                            this.saveToLocalStorage();
+                            this.updatePersonnelTable();
+                            this.updateMissionsTable();
+                            this.updateDBStatus();
+                            this.showFeedback('mil-message', 'Dados importados com sucesso!', 'success');
+                        }
+                    } catch (error) {
+                        this.showFeedback('mil-message', 'Erro ao importar arquivo: formato inválido', 'error');
+                    }
+                };
+                reader.readAsText(file);
+            },
+            
+            backupData: function() {
+                this.saveToLocalStorage();
+                localStorage.setItem('lastBackup', new Date().toLocaleString());
+                this.updateDBStatus();
+                this.showFeedback('mil-message', 'Backup realizado com sucesso!', 'success');
+            },
+            
+            updateDBStatus: function() {
+                const stats = MilitaryDB.getStats();
+                document.getElementById('personnel-count').textContent = stats.personnelCount;
+                document.getElementById('missions-count').textContent = stats.missionsCount;
+                document.getElementById('last-backup').textContent = stats.lastBackup || 'Nenhum';
+            },
+            
+            saveToLocalStorage: function() {
+                localStorage.setItem('militaryDB', JSON.stringify({
+                    personnel: MilitaryDB.personnel,
+                    admins: MilitaryDB.admins,
+                    missions: MilitaryDB.missions
+                }));
+            },
+            
+            switchTab: function(tabId) {
+                // Atualizar botões
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
+                });
+                
+                // Atualizar conteúdo
+                document.querySelectorAll('.tab').forEach(tab => {
+                    tab.classList.toggle('active', tab.id === tabId);
+                });
+                
+                // Atualizar dados específicos da tab se necessário
+                if (tabId === 'missions') {
+                    this.updateMissionsTable();
+                } else if (tabId === 'database') {
+                    this.updateDBStatus();
+                }
+            },
+            
+            showFeedback: function(elementId, message, type) {
+                const element = document.getElementById(elementId);
+                element.textContent = message;
+                element.className = 'feedback ' + type;
+                
+                // Esconder após 5 segundos
+                setTimeout(() => {
+                    element.className = 'feedback';
+                }, 5000);
+            },
+            
+            logout: function() {
+                Session.logout();
+                this.showAuth();
+            }
+        };
+
+        // Inicializar a aplicação
+        document.addEventListener('DOMContentLoaded', () => {
+            UI.init();
+        });
+    </script>
+</body>
+</html>
